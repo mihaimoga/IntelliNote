@@ -95,6 +95,9 @@
     <None Include="res\IntelliNote.rc2">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="..\IntelliNote.html" />
+    <None Include="..\ReleaseNotes.html" />
+    <None Include="..\SoftwareContentRegister.html" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="IntelliNote.rc">
@@ -153,5 +156,6 @@
     <Image Include="res\IntelliNote.png">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="..\IntelliNote.png" />
   </ItemGroup>
 </Project>

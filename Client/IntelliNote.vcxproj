@@ -231,6 +231,9 @@
     <ClCompile Include="VersionInfo.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\IntelliNote.html" />
+    <None Include="..\ReleaseNotes.html" />
+    <None Include="..\SoftwareContentRegister.html" />
     <None Include="IntelliNote.reg" />
     <None Include="res\IntelliNote.rc2" />
     <None Include="res\ribbon.mfcribbon-ms" />
@@ -239,6 +242,7 @@
     <ResourceCompile Include="IntelliNote.rc" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="..\IntelliNote.png" />
     <Image Include="res\buttons.bmp" />
     <Image Include="res\buttons.png" />
     <Image Include="res\filelarge.bmp" />
