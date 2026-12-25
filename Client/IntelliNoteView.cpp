@@ -30,6 +30,7 @@ IntelliNote. If not, see <http://www.opensource.org/licenses/gpl-3.0.html>*/
 #include "IntelliNoteView.h"
 
 #include <algorithm>
+#include <tom.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -68,6 +69,10 @@ BEGIN_MESSAGE_MAP(CIntelliNoteView, CRichEditView)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_PARA_BULLETS, ID_PARA_NUMBERING, &CIntelliNoteView::OnUpdateFormatParaList)
 	ON_COMMAND_RANGE(ID_PARA_INDENT_DECREASE, ID_PARA_INDENT_INCREASE, &CIntelliNoteView::OnFormatParaIndent)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_PARA_INDENT_DECREASE, ID_PARA_INDENT_INCREASE, &CIntelliNoteView::OnUpdateFormatParaIndent)
+	// Text statistics of the status bar and zoom commands of the View ribbon panel
+	ON_CONTROL_REFLECT_EX(EN_CHANGE, &CIntelliNoteView::OnTextChange)
+	ON_COMMAND_RANGE(ID_VIEW_ZOOM_IN, ID_VIEW_ZOOM_RESET, &CIntelliNoteView::OnViewZoom)
+	ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_ZOOM_IN, ID_VIEW_ZOOM_RESET, &CIntelliNoteView::OnUpdateViewZoom)
 END_MESSAGE_MAP()
 
 // CIntelliNoteView construction/destruction
@@ -94,6 +99,8 @@ void CIntelliNoteView::OnInitialUpdate()
 {
 	CRichEditView::OnInitialUpdate();
 
+	// The document is loaded before the first update
+	m_bTextScanned = false;
 
 	// Set the printing margins (720 twips = 1/2 inch)
 	SetMargins(CRect(720, 720, 720, 720));
@@ -762,6 +769,219 @@ void CIntelliNoteView::OnUpdateFormatParaIndent(CCmdUI* pCmdUI)
 	if (pf.dwMask & PFM_STARTINDENT)
 	{
 		bEnable = (pCmdUI->m_nID == ID_PARA_INDENT_INCREASE) ? (pf.dxStartIndent < kMaxIndent) : (pf.dxStartIndent > 0);
+	}
+	pCmdUI->Enable(bEnable);
+}
+
+// The status bar shows the caret position, the word count and the zoom level of the active view,
+// and the View panel of the ribbon zooms it
+
+namespace
+{
+	constexpr int kMinZoom = 10;
+	constexpr int kMaxZoom = 500;
+	constexpr int kZoomStep = 10;
+	constexpr LONG kScanChunk = 4096; // characters read at once while the text is scanned
+	constexpr TCHAR kObjectChar = static_cast<TCHAR>(0xFFFC); // stands for an embedded object in the text
+
+	bool IsWordSeparator(TCHAR ch)
+	{
+		return _istspace(ch) != 0 || ch == kObjectChar;
+	}
+
+	// A paragraph mark or a line break
+	bool IsLineBreak(TCHAR ch)
+	{
+		return ch == _T('\r') || ch == _T('\v');
+	}
+
+	// The text of a range without its hidden text, which holds the addresses of the hyperlinks
+	bool GetVisibleText(ITextDocument* pDocument, LONG nFirst, LONG nLast, CString& strText)
+	{
+		ATL::CComPtr<ITextRange> pRange;
+		if (pDocument == nullptr || FAILED(pDocument->Range(nFirst, nLast, &pRange)) || pRange == nullptr)
+		{
+			return false;
+		}
+
+		ATL::CComQIPtr<ITextRange2> pRange2(pRange);
+		ATL::CComBSTR bstrText;
+		if (pRange2 == nullptr || FAILED(pRange2->GetText2(tomNoHidden, &bstrText)))
+		{
+			return false;
+		}
+
+		strText.SetString(bstrText.m_str, bstrText.Length());
+		return true;
+	}
+
+	// The number of characters between two positions that are shown
+	int CountVisibleCharacters(ITextDocument* pDocument, LONG nFirst, LONG nLast)
+	{
+		CString strText;
+		if (nLast > nFirst && GetVisibleText(pDocument, nFirst, nLast, strText))
+		{
+			return strText.GetLength();
+		}
+		return static_cast<int>(nLast - nFirst);
+	}
+}
+
+bool CIntelliNoteView::GetCaretPosition(int& nLine, int& nColumn) const
+{
+	const CRichEditCtrl& ctrl = GetRichEditCtrl();
+	if (ctrl.GetSafeHwnd() == nullptr)
+	{
+		return false;
+	}
+
+	CHARRANGE range = { 0, 0 };
+	ctrl.GetSel(range);
+
+	// The range is sorted, so the text object model tells which end of the selection is the caret
+	long nFlags = 0;
+	ATL::CComQIPtr<ITextDocument> pDocument(m_lpRichEditOle);
+	ATL::CComPtr<ITextSelection> pSelection;
+	if (pDocument != nullptr && SUCCEEDED(pDocument->GetSelection(&pSelection)) && pSelection != nullptr)
+	{
+		pSelection->GetFlags(&nFlags);
+	}
+
+	const LONG nCaret = (range.cpMin != range.cpMax && (nFlags & tomSelStartActive) != 0) ? range.cpMin : range.cpMax;
+
+	ScanText();
+	const auto itNext = std::upper_bound(m_arrLineStart.begin(), m_arrLineStart.end(), nCaret);
+	if (itNext == m_arrLineStart.begin())
+	{
+		return false;
+	}
+
+	nLine = static_cast<int>(itNext - m_arrLineStart.begin());
+	nColumn = CountVisibleCharacters(pDocument, *(itNext - 1), nCaret) + 1;
+	return true;
+}
+
+int CIntelliNoteView::GetWordCount() const
+{
+	ScanText();
+	return m_nWordCount;
+}
+
+void CIntelliNoteView::ScanText() const
+{
+	if (m_bTextScanned)
+	{
+		return;
+	}
+
+	m_nWordCount = 0;
+	m_arrLineStart.assign(1, 0);
+
+	const CRichEditCtrl& ctrl = GetRichEditCtrl();
+	const LONG nLength = (ctrl.GetSafeHwnd() != nullptr) ? ctrl.GetTextLengthEx(GTL_NUMCHARS) : 0;
+	ATL::CComQIPtr<ITextDocument> pDocument(m_lpRichEditOle);
+	CString strChunk;
+	CString strVisible;
+	bool bInWord = false;
+	for (LONG nFirst = 0; nFirst < nLength; )
+	{
+		const LONG nLast = (nLength - nFirst > kScanChunk) ? nFirst + kScanChunk : nLength;
+		const int nCopied = ctrl.GetTextRange(nFirst, nLast, strChunk);
+		if (nCopied <= 0)
+		{
+			break;
+		}
+
+		for (int nIndex = 0; nIndex < nCopied; nIndex++)
+		{
+			if (IsLineBreak(strChunk[nIndex]))
+			{
+				m_arrLineStart.push_back(nFirst + nIndex + 1);
+			}
+		}
+
+		// The words are counted in the text that is shown, without the addresses of the hyperlinks
+		const CString& strWords = GetVisibleText(pDocument, nFirst, nLast, strVisible) ? strVisible : strChunk;
+		for (int nIndex = 0; nIndex < strWords.GetLength(); nIndex++)
+		{
+			const bool bWordChar = !IsWordSeparator(strWords[nIndex]);
+			if (bWordChar && !bInWord)
+			{
+				m_nWordCount++;
+			}
+			bInWord = bWordChar;
+		}
+		nFirst = nLast;
+	}
+
+	m_bTextScanned = true;
+}
+
+int CIntelliNoteView::GetZoomPercent() const
+{
+	UINT nNumerator = 0;
+	UINT nDenominator = 0;
+	GetRichEditCtrl().SendMessage(EM_GETZOOM, reinterpret_cast<WPARAM>(&nNumerator), reinterpret_cast<LPARAM>(&nDenominator));
+
+	// The control reports no ratio while it is not zoomed
+	if (nNumerator == 0 || nDenominator == 0)
+	{
+		return 100;
+	}
+	return MulDiv(static_cast<int>(nNumerator), 100, static_cast<int>(nDenominator));
+}
+
+void CIntelliNoteView::SetZoomPercent(int nPercent)
+{
+	nPercent = std::clamp(nPercent, kMinZoom, kMaxZoom);
+	if (nPercent == 100)
+	{
+		// Turning the zoom off shows the text at its normal size
+		GetRichEditCtrl().SendMessage(EM_SETZOOM, 0, 0);
+	}
+	else
+	{
+		GetRichEditCtrl().SendMessage(EM_SETZOOM, static_cast<WPARAM>(nPercent), 100);
+	}
+}
+
+BOOL CIntelliNoteView::OnTextChange()
+{
+	m_bTextScanned = false;
+
+	// The parent window gets the notification as well
+	return FALSE;
+}
+
+void CIntelliNoteView::OnViewZoom(UINT nID)
+{
+	// The zoom is read again because the control zooms by itself with the wheel of the mouse
+	const int nZoom = GetZoomPercent();
+	switch (nID)
+	{
+		case ID_VIEW_ZOOM_IN:
+			SetZoomPercent((nZoom / kZoomStep + 1) * kZoomStep);
+			break;
+		case ID_VIEW_ZOOM_OUT:
+			SetZoomPercent((nZoom - 1) / kZoomStep * kZoomStep);
+			break;
+		default:
+			SetZoomPercent(100);
+			break;
+	}
+}
+
+void CIntelliNoteView::OnUpdateViewZoom(CCmdUI* pCmdUI)
+{
+	const int nZoom = GetZoomPercent();
+	BOOL bEnable = TRUE;
+	if (pCmdUI->m_nID == ID_VIEW_ZOOM_IN)
+	{
+		bEnable = (nZoom < kMaxZoom);
+	}
+	else if (pCmdUI->m_nID == ID_VIEW_ZOOM_OUT)
+	{
+		bEnable = (nZoom > kMinZoom);
 	}
 	pCmdUI->Enable(bEnable);
 }

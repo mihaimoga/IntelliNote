@@ -39,6 +39,9 @@ BEGIN_MESSAGE_MAP(CMainFrame, CMDIFrameWndEx)
 	ON_COMMAND(ID_WINDOW_MANAGER, &CMainFrame::OnWindowManager)
 	ON_COMMAND(ID_VIEW_CAPTION_BAR, &CMainFrame::OnViewCaptionBar)
 	ON_UPDATE_COMMAND_UI(ID_VIEW_CAPTION_BAR, &CMainFrame::OnUpdateViewCaptionBar)
+	ON_UPDATE_COMMAND_UI(ID_STATUSBAR_LINE_COLUMN, &CMainFrame::OnUpdateStatusLineColumn)
+	ON_UPDATE_COMMAND_UI(ID_STATUSBAR_WORD_COUNT, &CMainFrame::OnUpdateStatusWordCount)
+	ON_UPDATE_COMMAND_UI(ID_STATUSBAR_ZOOM, &CMainFrame::OnUpdateStatusZoom)
 	ON_COMMAND(ID_TOOLS_OPTIONS, &CMainFrame::OnOptions)
 	ON_COMMAND(IDC_TWITTER, &CMainFrame::OnTwitter)
 	ON_COMMAND(IDC_LINKEDIN, &CMainFrame::OnLinkedin)
@@ -78,12 +81,28 @@ BOOL CMainFrame::OnCopyData(CWnd* pWnd, COPYDATASTRUCT* pCopyDataStruct)
 	return CMDIFrameWndEx::OnCopyData(pWnd, pCopyDataStruct);
 }
 
+namespace
+{
+	constexpr LPCTSTR kZoomFormat = _T("%d%%");
+
+	// Adds a pane for an indicator of the active document to the right side of the status bar.
+	// The panes are not laid out again when their text changes, so a pane is as wide as its widest text.
+	void AddIndicator(CMFCRibbonStatusBar& wndStatusBar, UINT nID, UINT nLabelID, const CString& strWidestText)
+	{
+		CString strLabel;
+		VERIFY(strLabel.LoadString(nLabelID));
+
+		CMFCRibbonStatusBarPane* pPane = new CMFCRibbonStatusBarPane(nID, _T(""), TRUE);
+		pPane->SetAlmostLargeText(strWidestText);
+		pPane->SetToolTipText(strLabel);
+		wndStatusBar.AddExtendedElement(pPane, strLabel);
+	}
+}
+
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	if (CMDIFrameWndEx::OnCreate(lpCreateStruct) == -1)
 		return -1;
-
-	BOOL bNameValid;
 
 	CMDITabInfo mdiTabParams;
 	mdiTabParams.m_style = CMFCTabCtrl::STYLE_3D_ONENOTE; // other styles available...
@@ -102,14 +121,14 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		return -1;      // fail to create
 	}
 
-	CString strTitlePane1;
-	CString strTitlePane2;
-	bNameValid = strTitlePane1.LoadString(IDS_STATUS_PANE1);
-	ASSERT(bNameValid);
-	bNameValid = strTitlePane2.LoadString(IDS_STATUS_PANE2);
-	ASSERT(bNameValid);
-	m_wndStatusBar.AddElement(new CMFCRibbonStatusBarPane(ID_STATUSBAR_PANE1, strTitlePane1, TRUE), strTitlePane1);
-	m_wndStatusBar.AddExtendedElement(new CMFCRibbonStatusBarPane(ID_STATUSBAR_PANE2, strTitlePane2, TRUE), strTitlePane2);
+	// The extended area on the right keeps the indicators while the status bar describes a command of the ribbon
+	CString strWidestText;
+	strWidestText.Format(IDS_STATUS_LINE_COLUMN, 99999, 99999);
+	AddIndicator(m_wndStatusBar, ID_STATUSBAR_LINE_COLUMN, IDS_STATUS_LINE_COLUMN_LABEL, strWidestText);
+	strWidestText.Format(IDS_STATUS_WORDS, 9999999);
+	AddIndicator(m_wndStatusBar, ID_STATUSBAR_WORD_COUNT, IDS_STATUS_WORD_COUNT_LABEL, strWidestText);
+	strWidestText.Format(kZoomFormat, 500);
+	AddIndicator(m_wndStatusBar, ID_STATUSBAR_ZOOM, IDS_STATUS_ZOOM_LABEL, strWidestText);
 
 	// enable Visual Studio 2005 style docking window behavior
 	CDockingManager::SetDockingMode(DT_SMART);
@@ -178,6 +197,12 @@ BOOL CMainFrame::CreateCaptionBar()
 	return TRUE;
 }
 
+CIntelliNoteView* CMainFrame::GetActiveNoteView()
+{
+	CFrameWnd* pFrame = GetActiveFrame();
+	return (pFrame != nullptr) ? DYNAMIC_DOWNCAST(CIntelliNoteView, pFrame->GetActiveView()) : nullptr;
+}
+
 // CMainFrame diagnostics
 
 #ifdef _DEBUG
@@ -208,6 +233,47 @@ void CMainFrame::OnViewCaptionBar()
 void CMainFrame::OnUpdateViewCaptionBar(CCmdUI* pCmdUI)
 {
 	pCmdUI->SetCheck(m_wndCaptionBar.IsVisible());
+}
+
+// The panes of the status bar are blank while there is no document
+
+void CMainFrame::OnUpdateStatusLineColumn(CCmdUI* pCmdUI)
+{
+	CString strText;
+	int nLine = 0;
+	int nColumn = 0;
+	const CIntelliNoteView* pView = GetActiveNoteView();
+	if (pView != nullptr && pView->GetCaretPosition(nLine, nColumn))
+	{
+		strText.Format(IDS_STATUS_LINE_COLUMN, nLine, nColumn);
+	}
+	pCmdUI->Enable(TRUE);
+	pCmdUI->SetText(strText);
+}
+
+void CMainFrame::OnUpdateStatusWordCount(CCmdUI* pCmdUI)
+{
+	CString strText;
+	const CIntelliNoteView* pView = GetActiveNoteView();
+	if (pView != nullptr)
+	{
+		const int nWords = pView->GetWordCount();
+		strText.Format((nWords == 1) ? IDS_STATUS_WORD : IDS_STATUS_WORDS, nWords);
+	}
+	pCmdUI->Enable(TRUE);
+	pCmdUI->SetText(strText);
+}
+
+void CMainFrame::OnUpdateStatusZoom(CCmdUI* pCmdUI)
+{
+	CString strText;
+	const CIntelliNoteView* pView = GetActiveNoteView();
+	if (pView != nullptr)
+	{
+		strText.Format(kZoomFormat, pView->GetZoomPercent());
+	}
+	pCmdUI->Enable(TRUE);
+	pCmdUI->SetText(strText);
 }
 
 void CMainFrame::OnOptions()

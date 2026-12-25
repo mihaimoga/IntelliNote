@@ -14,10 +14,6 @@
 #define IDB_FILELARGE                   114
 #define IDB_FILESMALL                   115
 #define IDR_POPUP_EDIT                  119
-#define ID_STATUSBAR_PANE1              120
-#define ID_STATUSBAR_PANE2              121
-#define IDS_STATUS_PANE1                122
-#define IDS_STATUS_PANE2                123
 #define IDR_MAINFRAME                   128
 #define IDR_MAINFRAME_256               129
 #define IDR_RichTextFileTYPE            130
@@ -39,6 +35,12 @@
 #define IDB_PNG3                        312
 #define IDB_PNG4                        313
 #define IDB_PNG5                        314
+#define IDS_STATUS_LINE_COLUMN          315
+#define IDS_STATUS_WORD                 316
+#define IDS_STATUS_WORDS                317
+#define IDS_STATUS_LINE_COLUMN_LABEL    318
+#define IDS_STATUS_WORD_COUNT_LABEL     319
+#define IDS_STATUS_ZOOM_LABEL           320
 #define IDC_VERSION                     1000
 #define IDC_WARNING                     1001
 #define IDC_WEBSITE                     1002
@@ -73,13 +75,19 @@
 #define ID_PARA_NUMBERING               32794
 #define ID_PARA_INDENT_DECREASE         32795
 #define ID_PARA_INDENT_INCREASE         32796
+#define ID_STATUSBAR_LINE_COLUMN        32797
+#define ID_STATUSBAR_WORD_COUNT         32798
+#define ID_STATUSBAR_ZOOM               32799
+#define ID_VIEW_ZOOM_IN                 32800
+#define ID_VIEW_ZOOM_OUT                32801
+#define ID_VIEW_ZOOM_RESET              32802
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        315
-#define _APS_NEXT_COMMAND_VALUE         32797
+#define _APS_NEXT_RESOURCE_VALUE        321
+#define _APS_NEXT_COMMAND_VALUE         32803
 #define _APS_NEXT_CONTROL_VALUE         1005
 #define _APS_NEXT_SYMED_VALUE           310
 #endif

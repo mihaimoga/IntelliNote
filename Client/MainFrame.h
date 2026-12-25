@@ -18,6 +18,8 @@ IntelliNote. If not, see <http://www.opensource.org/licenses/gpl-3.0.html>*/
 
 #pragma once
 
+class CIntelliNoteView;
+
 class CMainFrame : public CMDIFrameWndEx
 {
 	DECLARE_DYNAMIC(CMainFrame)
@@ -52,11 +54,15 @@ protected:  // control bar embedded members
 // Generated message map functions
 protected:
 	BOOL CreateCaptionBar();
+	CIntelliNoteView* GetActiveNoteView();
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg BOOL OnCopyData(CWnd* pWnd, COPYDATASTRUCT* pCopyDataStruct);
 	afx_msg void OnWindowManager();
 	afx_msg void OnViewCaptionBar();
 	afx_msg void OnUpdateViewCaptionBar(CCmdUI* pCmdUI);
+	afx_msg void OnUpdateStatusLineColumn(CCmdUI* pCmdUI);
+	afx_msg void OnUpdateStatusWordCount(CCmdUI* pCmdUI);
+	afx_msg void OnUpdateStatusZoom(CCmdUI* pCmdUI);
 	afx_msg void OnOptions();
 	afx_msg void OnTwitter();
 	afx_msg void OnLinkedin();

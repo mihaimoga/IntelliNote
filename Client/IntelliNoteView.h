@@ -18,6 +18,8 @@ IntelliNote. If not, see <http://www.opensource.org/licenses/gpl-3.0.html>*/
 
 #pragma once
 
+#include <vector>
+
 class CIntelliNoteCntrItem;
 
 class CIntelliNoteView : public CRichEditView
@@ -29,6 +31,13 @@ protected: // create from serialization only
 // Attributes
 public:
 	CIntelliNoteDoc* GetDocument() const;
+	// The line and the column of the caret, both starting from 1. A line ends with a paragraph mark or a line break,
+	// so the position does not depend on how the text wraps. The hidden text, such as the addresses of the hyperlinks,
+	// is not counted in the column.
+	bool GetCaretPosition(int& nLine, int& nColumn) const;
+	// The words of the text that is shown
+	int GetWordCount() const;
+	int GetZoomPercent() const;
 
 // Operations
 public:
@@ -49,6 +58,15 @@ public:
 #endif
 
 protected:
+	void SetZoomPercent(int nPercent);
+
+private:
+	void ScanText() const;
+
+	// The text is scanned again only after it changed
+	mutable bool m_bTextScanned = false;
+	mutable int m_nWordCount = 0;
+	mutable std::vector<LONG> m_arrLineStart; // the position where each line of the text starts
 
 // Generated message map functions
 protected:
@@ -76,6 +94,9 @@ protected:
 	afx_msg void OnUpdateFormatParaList(CCmdUI* pCmdUI);
 	afx_msg void OnFormatParaIndent(UINT nID);
 	afx_msg void OnUpdateFormatParaIndent(CCmdUI* pCmdUI);
+	afx_msg BOOL OnTextChange();
+	afx_msg void OnViewZoom(UINT nID);
+	afx_msg void OnUpdateViewZoom(CCmdUI* pCmdUI);
 
 	DECLARE_MESSAGE_MAP()
 };
