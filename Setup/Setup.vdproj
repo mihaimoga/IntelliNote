@@ -76,6 +76,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_485D16903416756B63AC9FCA2E5DB0F7"
+        "OwnerKey" = "8:_2B2C3443DFF54A5EB346F41C2FCF2005"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_4E034051F4E66478B9824128903E532E"
         "OwnerKey" = "8:_2B2C3443DFF54A5EB346F41C2FCF2005"
         "MsmSig" = "8:_UNDEFINED"
@@ -231,6 +237,14 @@
             "PrerequisitesLocation" = "2:1"
             "Url" = "8:"
             "ComponentsUrl" = "8:"
+                "Items"
+                {
+                    "{EDC2488A-8267-493A-A98E-7D9C3B36CDF3}:.NETFramework,Version=v4.7.2"
+                    {
+                    "Name" = "8:Microsoft .NET Framework 4.7.2 (x86 and x64)"
+                    "ProductCode" = "8:.NETFramework,Version=v4.7.2"
+                    }
+                }
             }
         }
         "Release"
@@ -443,6 +457,26 @@
             "Register" = "3:1"
             "Exclude" = "11:FALSE"
             "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_485D16903416756B63AC9FCA2E5DB0F7"
+            {
+            "SourcePath" = "8:api-ms-win-crt-filesystem-l1-1-0.dll"
+            "TargetName" = "8:api-ms-win-crt-filesystem-l1-1-0.dll"
+            "Tag" = "8:"
+            "Folder" = "8:_F628560E7828493A9ACDD9E19400F043"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:TRUE"
+            "IsDependency" = "11:TRUE"
             "IsolateTo" = "8:"
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_4E034051F4E66478B9824128903E532E"
@@ -782,7 +816,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:IntelliNote"
         "ProductCode" = "8:{B552A0C0-C82B-42C3-A5AE-684FDDF688B9}"
-        "PackageCode" = "8:{21139D16-2430-43B0-A550-7348A4E171C6}"
+        "PackageCode" = "8:{357A12F4-FEEE-4C3A-B3EB-7DA7C5059E07}"
         "UpgradeCode" = "8:{D45B33C7-48E7-4530-A3D8-A31C44E7BB64}"
         "AspNetVersion" = "8:"
         "RestartWWWService" = "11:FALSE"
