@@ -57,13 +57,29 @@
 #define IDC_ISSUES                      32778
 #define IDC_DISCUSSIONS                 32779
 #define IDC_WIKI                        32780
+#define ID_FORMAT_FONT_NAME             32781
+#define ID_FORMAT_FONT_SIZE             32782
+#define ID_CHAR_BOLD                    32783
+#define ID_CHAR_ITALIC                  32784
+#define ID_CHAR_UNDERLINE               32785
+#define ID_CHAR_STRIKEOUT               32786
+#define ID_CHAR_TEXT_COLOR              32787
+#define ID_CHAR_HIGHLIGHT_COLOR         32788
+#define ID_PARA_LEFT                    32789
+#define ID_PARA_CENTER                  32790
+#define ID_PARA_RIGHT                   32791
+#define ID_PARA_JUSTIFY                 32792
+#define ID_PARA_BULLETS                 32793
+#define ID_PARA_NUMBERING               32794
+#define ID_PARA_INDENT_DECREASE         32795
+#define ID_PARA_INDENT_INCREASE         32796
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        315
-#define _APS_NEXT_COMMAND_VALUE         32781
+#define _APS_NEXT_COMMAND_VALUE         32797
 #define _APS_NEXT_CONTROL_VALUE         1005
 #define _APS_NEXT_SYMED_VALUE           310
 #endif

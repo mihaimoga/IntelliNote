@@ -56,11 +56,26 @@ protected:
 	afx_msg void OnFilePrintPreview();
 	afx_msg void OnRButtonUp(UINT nFlags, CPoint point);
 	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
+	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
 	afx_msg void OnDateTime();
 	afx_msg void OnUndo();
 	afx_msg void OnUpdateUndo(CCmdUI *pCmdUI);
 	afx_msg void OnRedo();
 	afx_msg void OnUpdateRedo(CCmdUI *pCmdUI);
+	afx_msg void OnFormatFontName();
+	afx_msg void OnUpdateFormatFontName(CCmdUI* pCmdUI);
+	afx_msg void OnFormatFontSize();
+	afx_msg void OnUpdateFormatFontSize(CCmdUI* pCmdUI);
+	afx_msg void OnFormatCharEffect(UINT nID);
+	afx_msg void OnUpdateFormatCharEffect(CCmdUI* pCmdUI);
+	afx_msg void OnFormatColor(UINT nID);
+	afx_msg void OnUpdateFormatColor(CCmdUI* pCmdUI);
+	afx_msg void OnFormatParaAlign(UINT nID);
+	afx_msg void OnUpdateFormatParaAlign(CCmdUI* pCmdUI);
+	afx_msg void OnFormatParaList(UINT nID);
+	afx_msg void OnUpdateFormatParaList(CCmdUI* pCmdUI);
+	afx_msg void OnFormatParaIndent(UINT nID);
+	afx_msg void OnUpdateFormatParaIndent(CCmdUI* pCmdUI);
 
 	DECLARE_MESSAGE_MAP()
 };

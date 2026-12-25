@@ -52,17 +52,16 @@ The portable zip edition of _IntelliNote_ can be removed by deleting the directo
 
 This roadmap outlines where _IntelliNote_ is heading. It brings together the next steps for the features that are already there, ideas for new ones, and the maintenance work that goes into every release. Items are grouped by horizon rather than by date, and their order may change as feedback arrives or as the libraries _IntelliNote_ builds on evolve, so please treat it as a statement of intent, not a promise. For everything that has already shipped, see the [Release Notes](https://github.com/mihaimoga/IntelliNote/blob/main/ReleaseNotes.html).
 
-_Last reviewed: November 2026 (version 0.01 in development)._
+_Last reviewed: December 2026 (version 0.01 in development)._
 
 ### Now (in progress and ongoing)
 
-- **Version 0.01**: the first pre-release, with a tabbed editor for RTF notes, printing and print preview, embedded OLE objects, the `.rtf` file association (including an _Open with IntelliNote_ command in Windows Explorer) and the reopening of the saved notes that were open at the last close. It is meant for evaluation and early feedback, so it is not production-ready yet.
+- **Version 0.01**: the first pre-release, with a tabbed editor for RTF notes, text formatting on the ribbon (font, size, bold, italic, underline, strikethrough, text and highlight colors, alignment, bulleted and numbered lists and indentation), printing and print preview, embedded OLE objects, the `.rtf` file association (including an _Open with IntelliNote_ command in Windows Explorer) and the reopening of the saved notes that were open at the last close. It is meant for evaluation and early feedback, so it is not production-ready yet.
 - **Up-to-date components**: each release picks up the latest genUp4win, PJ Naughter's CHLinkCtrl, CInstanceChecker and CVersionInfo.
 - **Stability, security and performance**: bug fixes, security updates and performance tuning continue alongside new features, so that _IntelliNote_ stays fast and small.
 
 ### Next (planned, next in line)
 
-- **Text formatting**: font, size, bold, italic, underline, strikethrough, text and highlight colors, alignment, lists and indentation on the ribbon. Notes are saved as RTF, which can carry all of this, but the ribbon has no formatting commands yet.
 - **Check for updates**: a command that looks for a newer version through genUp4win. The library is part of the solution and of the installer, but nothing in the application calls it yet.
 - **A useful status bar and zoom**: show the line and column, the word count and the zoom level, and add zoom commands to the View panel. The status bar still shows two placeholder panes today, and the caption bar shows the sample text of the project template.
 - **Options dialog**: one place for the settings that cannot be changed today, such as reopening the previous notes at startup and registering or removing the `.rtf` association and the _Open with IntelliNote_ command. The Options button of the caption bar only customizes the ribbon.
